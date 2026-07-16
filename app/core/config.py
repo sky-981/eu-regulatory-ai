@@ -12,9 +12,9 @@ class Settings(BaseSettings):
     langfuse_secret_key: str = ""
     langfuse_host: str = "https://cloud.langfuse.com"
     llm_model: str = "gemini/gemini-3.5-flash"
+    llm_timeout_seconds: int = 30
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-
