@@ -14,6 +14,7 @@ class Document(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     filename: Mapped[str] = mapped_column(String(255))
+    source_bytes: Mapped[bytes | None] = mapped_column(deferred=True)
     source_type: Mapped[str] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(
         String(20), default="PROCESSING", server_default=text("'PROCESSING'")

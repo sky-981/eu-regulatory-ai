@@ -16,7 +16,8 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.drop_constraint("documents_content_hash_key", "documents", type_="unique")
+    # Earlier installations used a separate uniqueness constraint.
+    op.execute("ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_content_hash_key")
     op.drop_index(op.f("ix_documents_content_hash"), table_name="documents")
     op.create_index(op.f("ix_documents_content_hash"), "documents", ["content_hash"], unique=True)
 
