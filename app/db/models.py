@@ -111,6 +111,7 @@ class Query(Base):
     evidence_signals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     evidence_strength: Mapped[float | None]
     citation_support: Mapped[bool | None]
+    escalated: Mapped[bool | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

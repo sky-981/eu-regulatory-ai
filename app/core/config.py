@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: int = 30
     dense_min_similarity: float = Field(default=0.30, ge=-1.0, le=1.0)
     rerank_enabled: bool = False
+    evidence_min_strength: float = Field(default=0.35, ge=0.0, le=1.0)
 
 
 @lru_cache

@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.escalation import REVIEW_MESSAGE
 from app.db.models import Answer, Chunk, Query
 from app.db.session import get_engine
 from app.main import app
@@ -86,8 +87,12 @@ def test_query_endpoint(monkeypatch: pytest.MonkeyPatch, case: str) -> None:
         return
     assert response.status_code == 200
     payload = response.json()
-    escalated = case in {"no_context", "low_score"}
+    escalated = case in {"no_context", "low_score", "weak"}
     assert payload["abstained"] == escalated
+    assert payload["escalated"] == escalated
+    if escalated:
+        assert payload["answer"] == REVIEW_MESSAGE
+        assert not payload["claims"]
     if case in {"grounded", "keyword_only"}:
         assert payload["claims"][0]["citations"][0]["start_page"] == 4
     with Session(get_engine()) as session:
@@ -97,7 +102,8 @@ def test_query_endpoint(monkeypatch: pytest.MonkeyPatch, case: str) -> None:
         assert answer.claims == payload["claims"]
         assert answer.abstained == payload["abstained"]
         assert answer.text == payload["answer"]
-        assert query.pipeline_config["version"] == "hybrid-v3"
+        assert query.escalated is escalated
+        assert query.pipeline_config["version"] == "hybrid-v4"
         assert query.citation_support is (case in {"grounded", "keyword_only", "weak"})
         expected_strength = {"grounded": 0.45, "keyword_only": 0.5, "weak": 0.2}.get(case, 0.0)
         assert query.evidence_strength == pytest.approx(expected_strength)

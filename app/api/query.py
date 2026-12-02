@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.escalation import REVIEW_MESSAGE, should_escalate
 from app.db.models import Answer, Conversation, Query
 from app.db.session import get_engine
 from app.generation.answer import (
@@ -44,6 +45,7 @@ class QueryResponse(BaseModel):
     conversation_id: UUID
     answer: str
     abstained: bool
+    escalated: bool
     claims: list[AnswerClaim]
 
 
@@ -91,6 +93,10 @@ def ask(request: QueryRequest) -> QueryResponse:
         raise HTTPException(503, "Answer service temporarily unavailable") from None
 
     assessment = assess_evidence(ranked, evidence, result)
+    escalated = should_escalate(assessment.strength, settings.evidence_min_strength)
+    claims = [] if escalated else result.claims
+    answer_text = REVIEW_MESSAGE if escalated else result.text
+    abstained = escalated or result.abstained
     with Session(engine) as session, session.begin():
         conversation_id = request.conversation_id
         if conversation_id is None:
@@ -105,8 +111,9 @@ def ask(request: QueryRequest) -> QueryResponse:
             prompt_version=PROMPT_VERSION,
             evidence_strength=assessment.strength,
             citation_support=assessment.citation_support,
+            escalated=escalated,
             pipeline_config={
-                "version": "hybrid-v3",
+                "version": "hybrid-v4",
                 "evidence_version": EVIDENCE_VERSION,
                 "rewrite_version": REWRITE_VERSION,
                 "generation_model": settings.llm_model,
@@ -115,6 +122,7 @@ def ask(request: QueryRequest) -> QueryResponse:
                 "hybrid_limit": HYBRID_LIMIT,
                 "rrf_k": RRF_K,
                 "min_similarity": threshold,
+                "min_evidence_strength": settings.evidence_min_strength,
                 "rerank_model": RERANK_MODEL if settings.rerank_enabled else None,
                 "rerank_applied": bool(rerank_scores),
             },
@@ -139,15 +147,16 @@ def ask(request: QueryRequest) -> QueryResponse:
         session.add(
             Answer(
                 query_id=query.id,
-                text=result.text,
-                abstained=result.abstained,
-                claims=jsonable_encoder(result.claims),
+                text=answer_text,
+                abstained=abstained,
+                claims=jsonable_encoder(claims),
             )
         )
         return QueryResponse(
             query_id=query.id,
             conversation_id=conversation_id,
-            answer=result.text,
-            abstained=result.abstained,
-            claims=result.claims,
+            answer=answer_text,
+            abstained=abstained,
+            escalated=escalated,
+            claims=claims,
         )
