@@ -1,0 +1,103 @@
+﻿from urllib.error import URLError
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.db.models import Answer, Conversation, Query
+from app.db.session import get_engine
+from app.generation.answer import (
+    PROMPT_VERSION,
+    AnswerClaim,
+    GroundedAnswer,
+    InvalidAnswerError,
+    generate_answer,
+)
+from app.generation.llm_client import LLMConfigurationError, LLMRequestError
+from app.ingestion.embed import MODEL
+from app.retrieval.dense import dense_search
+
+router = APIRouter()
+TOP_K = 5
+
+
+class QueryRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    conversation_id: UUID | None = None
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def trim_question(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+
+class QueryResponse(BaseModel):
+    query_id: UUID
+    conversation_id: UUID
+    answer: str
+    abstained: bool
+    claims: list[AnswerClaim]
+
+
+@router.post("/api/query")
+def ask(request: QueryRequest) -> QueryResponse:
+    engine = get_engine()
+    if request.conversation_id is not None:
+        with Session(engine) as session:
+            if session.get(Conversation, request.conversation_id) is None:
+                raise HTTPException(404, "Conversation not found")
+
+    settings = get_settings()
+    threshold = settings.dense_min_similarity
+    try:
+        hits = dense_search(request.question, TOP_K)
+        evidence = [hit for hit in hits if hit.score >= threshold]
+        result = generate_answer(request.question, evidence) if evidence else GroundedAnswer([])
+    except InvalidAnswerError:
+        raise HTTPException(502, "Model returned invalid citations or answer format") from None
+    except (LLMConfigurationError, LLMRequestError, URLError, TimeoutError, ValueError):
+        raise HTTPException(503, "Answer service temporarily unavailable") from None
+
+    with Session(engine) as session, session.begin():
+        conversation_id = request.conversation_id
+        if conversation_id is None:
+            conversation = Conversation()
+            session.add(conversation)
+            session.flush()
+            conversation_id = conversation.id
+        query = Query(
+            conversation_id=conversation_id,
+            question=request.question,
+            prompt_version=PROMPT_VERSION,
+            pipeline_config={
+                "version": "dense-v1",
+                "generation_model": settings.llm_model,
+                "embedding_model": MODEL,
+                "top_k": TOP_K,
+                "min_similarity": threshold,
+            },
+            evidence_signals=[
+                {"chunk_id": str(hit.chunk.id), "rank": rank, "cosine_similarity": hit.score}
+                for rank, hit in enumerate(hits, start=1)
+            ],
+        )
+        session.add(query)
+        session.flush()
+        session.add(
+            Answer(
+                query_id=query.id,
+                text=result.text,
+                abstained=result.abstained,
+                claims=jsonable_encoder(result.claims),
+            )
+        )
+        return QueryResponse(
+            query_id=query.id,
+            conversation_id=conversation_id,
+            answer=result.text,
+            abstained=result.abstained,
+            claims=result.claims,
+        )

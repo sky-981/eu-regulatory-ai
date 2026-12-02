@@ -1,0 +1,29 @@
+{
+  "version": "dense-seed-v1",
+  "corpus": "synthetic regulatory examples",
+  "sources": [
+    {"filename": "reporting.pdf", "locator": "1", "text": "Annual reports are due on 30 June. Retain submitted reports for five years."},
+    {"filename": "reporting.pdf", "locator": "2", "text": "Submit corrections within 15 business days. Include the original report reference in every correction."},
+    {"filename": "incidents.pdf", "locator": "1", "text": "Notify the regulator within 24 hours of discovering a significant incident. Use the incident portal."},
+    {"filename": "incidents.pdf", "locator": "2", "text": "The final incident report is due within 30 calendar days. It must include the root cause and remediation steps."},
+    {"filename": "registration.docx", "locator": "2", "text": "Register before operations begin. Each application must name a compliance contact."},
+    {"filename": "registration.docx", "locator": "4", "text": "Notify the registry of ownership changes within 10 business days. Include the date the transfer took effect."}
+  ],
+  "questions": [
+    {"question": "When are annual reports due?", "source": ["reporting.pdf", "1"]},
+    {"question": "How long must I keep a submitted annual report?", "source": ["reporting.pdf", "1"]},
+    {"question": "How much time do I have to submit a correction?", "source": ["reporting.pdf", "2"]},
+    {"question": "Which reference should be included when correcting a report?", "source": ["reporting.pdf", "2"]},
+    {"question": "How soon after discovery must a significant incident be reported?", "source": ["incidents.pdf", "1"]},
+    {"question": "Where should I send the initial incident notice?", "source": ["incidents.pdf", "1"]},
+    {"question": "When is the final incident report due?", "source": ["incidents.pdf", "2"]},
+    {"question": "What needs to be in the final incident report?", "source": ["incidents.pdf", "2"]},
+    {"question": "Can operations begin before registration?", "source": ["registration.docx", "2"]},
+    {"question": "Who must be identified in the application?", "source": ["registration.docx", "2"]},
+    {"question": "When must the registry be notified of a change in ownership?", "source": ["registration.docx", "4"]},
+    {"question": "What transfer date belongs in an ownership notice?", "source": ["registration.docx", "4"]},
+    {"question": "What fee applies to a registration application?", "source": null},
+    {"question": "What encryption algorithm is mandatory for incident reports?", "source": null},
+    {"question": "Who is the appeals officer?", "source": null}
+  ]
+}

@@ -3,7 +3,7 @@ from app.db.models import Chunk, Document, IngestionJob
 
 
 def test_ingestion_tables_are_registered() -> None:
-    assert set(Base.metadata.tables) == {"documents", "ingestion_jobs", "chunks"}
+    assert {"documents", "ingestion_jobs", "chunks"} <= set(Base.metadata.tables)
     assert Document.__table__.c.content_hash.unique is True
 
 
