@@ -10,6 +10,10 @@ class LLMConfigurationError(RuntimeError):
     pass
 
 
+class LLMRequestError(RuntimeError):
+    pass
+
+
 def configure_langfuse(settings: Settings) -> None:
     if not settings.langfuse_public_key or not settings.langfuse_secret_key:
         raise LLMConfigurationError("Langfuse keys are not configured")
@@ -31,12 +35,16 @@ def call_llm(prompt: str) -> str:
         raise LLMConfigurationError("Gemini API key is not configured")
 
     configure_langfuse(settings)
-    response: Any = litellm.completion(
-        model=settings.llm_model,
-        messages=[{"role": "user", "content": prompt}],
-        api_key=settings.gemini_api_key,
-        timeout=settings.llm_timeout_seconds,
-    )
+    try:
+        response: Any = litellm.completion(
+            model=settings.llm_model,
+            messages=[{"role": "user", "content": prompt}],
+            api_key=settings.gemini_api_key,
+            timeout=settings.llm_timeout_seconds,
+        )
+    except Exception:
+        # Provider tracebacks can contain the API key in the request URL.
+        raise LLMRequestError("Model request failed") from None
     content = response.choices[0].message.content
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("LLM returned an empty response")

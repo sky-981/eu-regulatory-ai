@@ -45,3 +45,16 @@ def test_call_llm_returns_text(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_call_llm_rejects_empty_prompt() -> None:
     with pytest.raises(ValueError, match="Prompt must not be empty"):
         llm_client.call_llm("   ")
+
+
+def test_call_llm_hides_provider_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(llm_client, "get_settings", lambda: Settings(gemini_api_key="test"))
+    monkeypatch.setattr(llm_client, "configure_langfuse", lambda _: None)
+
+    def fail(**_: object) -> None:
+        raise RuntimeError("Request URL contains a credential")
+
+    monkeypatch.setattr(llm_client.litellm, "completion", fail)
+    with pytest.raises(llm_client.LLMRequestError, match="^Model request failed$") as error:
+        llm_client.call_llm("Sample question")
+    assert error.value.__suppress_context__
