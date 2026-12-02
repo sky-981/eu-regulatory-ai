@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import PurePosixPath
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -14,6 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.db.models import Document, IngestionJob
 from app.db.session import get_engine
+from app.ingestion.process import process_document
 from app.validate_upload import MAX_BYTES
 
 router = APIRouter(prefix="/api/documents")
@@ -46,7 +47,9 @@ class UploadSizeLimit:
 
 
 @router.post("", status_code=201)
-def upload(file: UploadFile, response: Response) -> dict[str, str]:
+def upload(
+    file: UploadFile, response: Response, background_tasks: BackgroundTasks
+) -> dict[str, str]:
     name = PurePosixPath((file.filename or "").replace("\\", "/")).name
     name = re.sub(r"[^\w. -]", "_", name).strip(" .")
     kind = PurePosixPath(name).suffix.lower().lstrip(".")
@@ -97,6 +100,8 @@ def upload(file: UploadFile, response: Response) -> dict[str, str]:
             job = IngestionJob(document_id=doc_id)
             session.add(job)
             session.flush()
+        if job.status == "PROCESSING":
+            background_tasks.add_task(process_document, engine(), job.document_id, job.id)
         return {"document_id": str(job.document_id), "job_id": str(job.id), "status": job.status}
 
 
@@ -110,7 +115,7 @@ def list_documents() -> list[dict[str, str]]:
 @router.delete("/{document_id}", status_code=204)
 def delete_document(document_id: UUID) -> Response:
     with Session(engine()) as session, session.begin():
-        document = session.get(Document, document_id)
+        document = session.get(Document, document_id, with_for_update=True)
         if document is None:
             raise HTTPException(404, "Document not found")
         session.delete(document)
