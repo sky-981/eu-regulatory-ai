@@ -1,9 +1,10 @@
-﻿from urllib.error import URLError
+from urllib.error import URLError
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -19,6 +20,7 @@ from app.generation.answer import (
 from app.generation.llm_client import LLMConfigurationError, LLMRequestError
 from app.ingestion.embed import MODEL
 from app.retrieval.dense import dense_search
+from app.retrieval.rewrite import HISTORY_LIMIT, REWRITE_VERSION, needs_rewrite, rewrite_question
 
 router = APIRouter()
 TOP_K = 5
@@ -45,17 +47,27 @@ class QueryResponse(BaseModel):
 @router.post("/api/query")
 def ask(request: QueryRequest) -> QueryResponse:
     engine = get_engine()
+    history: list[str] = []
     if request.conversation_id is not None:
         with Session(engine) as session:
             if session.get(Conversation, request.conversation_id) is None:
                 raise HTTPException(404, "Conversation not found")
+            if needs_rewrite(request.question):
+                recent = session.scalars(
+                    select(Query.question)
+                    .where(Query.conversation_id == request.conversation_id)
+                    .order_by(Query.created_at.desc(), Query.id)
+                    .limit(HISTORY_LIMIT)
+                ).all()
+                history = list(reversed(recent))
 
+    question = rewrite_question(request.question, history)
     settings = get_settings()
     threshold = settings.dense_min_similarity
     try:
-        hits = dense_search(request.question, TOP_K)
+        hits = dense_search(question, TOP_K)
         evidence = [hit for hit in hits if hit.score >= threshold]
-        result = generate_answer(request.question, evidence) if evidence else GroundedAnswer([])
+        result = generate_answer(question, evidence) if evidence else GroundedAnswer([])
     except InvalidAnswerError:
         raise HTTPException(502, "Model returned invalid citations or answer format") from None
     except (LLMConfigurationError, LLMRequestError, URLError, TimeoutError, ValueError):
@@ -71,9 +83,11 @@ def ask(request: QueryRequest) -> QueryResponse:
         query = Query(
             conversation_id=conversation_id,
             question=request.question,
+            rewritten_question=question if question != request.question else None,
             prompt_version=PROMPT_VERSION,
             pipeline_config={
-                "version": "dense-v1",
+                "version": "dense-v2",
+                "rewrite_version": REWRITE_VERSION,
                 "generation_model": settings.llm_model,
                 "embedding_model": MODEL,
                 "top_k": TOP_K,

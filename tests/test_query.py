@@ -1,5 +1,6 @@
-﻿import json
+import json
 import os
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 
 import pytest
@@ -53,5 +54,29 @@ def test_query_endpoint(monkeypatch: pytest.MonkeyPatch, case: str) -> None:
         answer = session.get_one(Answer, query_id)
         assert answer.claims == payload["claims"]
         assert answer.abstained == payload["abstained"]
-        assert query.pipeline_config["version"] == "dense-v1"
+        assert query.pipeline_config["version"] == "dense-v2"
         assert len(query.evidence_signals) == len(hits)
+
+
+@pytest.mark.skipif(os.getenv("UPLOAD_DB_TEST") != "1", reason="requires isolated PostgreSQL")
+def test_follow_up_persists_rewrite_and_searches_with_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    search = Mock(return_value=[])
+    model = Mock(return_value='{"question":"When is the Article 17 report due?"}')
+    monkeypatch.setattr("app.api.query.dense_search", search)
+    monkeypatch.setattr("app.retrieval.rewrite.call_llm", model)
+    first = client.post("/api/query", json={"question": "What does Article 17 require?"}).json()
+    other = client.post("/api/query", json={"question": "What does Article 99 require?"})
+    assert other.status_code == 200
+    response = client.post(
+        "/api/query",
+        json={"conversation_id": first["conversation_id"], "question": "When is it due?"},
+    )
+    assert response.status_code == 200
+    model.assert_called_once()
+    prompt_data = json.loads(model.call_args.args[0].split("\n", 1)[1])
+    assert prompt_data["previous_questions"] == ["What does Article 17 require?"]
+    assert search.call_args.args[0] == "When is the Article 17 report due?"
+    with Session(get_engine()) as session:
+        query = session.get_one(Query, UUID(response.json()["query_id"]))
+        assert query.question == "When is it due?"
+        assert query.rewritten_question == "When is the Article 17 report due?"

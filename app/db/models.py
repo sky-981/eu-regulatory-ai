@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -105,6 +105,7 @@ class Query(Base):
         ForeignKey("conversations.id", ondelete="CASCADE"), index=True
     )
     question: Mapped[str] = mapped_column(Text)
+    rewritten_question: Mapped[str | None] = mapped_column(Text)
     prompt_version: Mapped[str] = mapped_column(String(50))
     pipeline_config: Mapped[dict[str, Any]] = mapped_column(JSONB)
     evidence_signals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
