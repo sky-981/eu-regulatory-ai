@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_model: str = "gemini/gemini-3.5-flash"
     llm_timeout_seconds: int = 30
     dense_min_similarity: float = Field(default=0.30, ge=-1.0, le=1.0)
+    rerank_enabled: bool = False
 
 
 @lru_cache

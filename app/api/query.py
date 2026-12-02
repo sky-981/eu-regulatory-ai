@@ -20,6 +20,8 @@ from app.generation.answer import (
 from app.generation.llm_client import LLMConfigurationError, LLMRequestError
 from app.ingestion.embed import MODEL
 from app.retrieval.hybrid import HYBRID_LIMIT, RRF_K, hybrid_search
+from app.retrieval.rerank import MODEL as RERANK_MODEL
+from app.retrieval.rerank import rerank
 from app.retrieval.rewrite import HISTORY_LIMIT, REWRITE_VERSION, needs_rewrite, rewrite_question
 
 router = APIRouter()
@@ -66,9 +68,18 @@ def ask(request: QueryRequest) -> QueryResponse:
     threshold = settings.dense_min_similarity
     try:
         hits = hybrid_search(question)
+        ranked = (
+            rerank(question, hits) if settings.rerank_enabled else [(hit, None) for hit in hits]
+        )
+        rerank_scores = {hit.chunk.id: score for hit, score in ranked if score is not None}
+        rerank_ranks = (
+            {hit.chunk.id: rank for rank, (hit, _) in enumerate(ranked, start=1)}
+            if rerank_scores
+            else {}
+        )
         evidence = [
             hit
-            for hit in hits
+            for hit, _ in ranked
             if (hit.dense is not None and hit.dense.score >= threshold)
             or (hit.lexical is not None and hit.lexical.score > 0)
         ][:TOP_K]
@@ -91,7 +102,7 @@ def ask(request: QueryRequest) -> QueryResponse:
             rewritten_question=question if question != request.question else None,
             prompt_version=PROMPT_VERSION,
             pipeline_config={
-                "version": "hybrid-v1",
+                "version": "hybrid-v2",
                 "rewrite_version": REWRITE_VERSION,
                 "generation_model": settings.llm_model,
                 "embedding_model": MODEL,
@@ -99,6 +110,8 @@ def ask(request: QueryRequest) -> QueryResponse:
                 "hybrid_limit": HYBRID_LIMIT,
                 "rrf_k": RRF_K,
                 "min_similarity": threshold,
+                "rerank_model": RERANK_MODEL if settings.rerank_enabled else None,
+                "rerank_applied": bool(rerank_scores),
             },
             evidence_signals=[
                 {
@@ -109,6 +122,8 @@ def ask(request: QueryRequest) -> QueryResponse:
                     "cosine_similarity": hit.dense.score if hit.dense else None,
                     "lexical_rank": hit.lexical.rank if hit.lexical else None,
                     "lexical_score": hit.lexical.score if hit.lexical else None,
+                    "rerank_score": rerank_scores.get(hit.chunk.id),
+                    "rerank_rank": rerank_ranks.get(hit.chunk.id),
                     "used_for_answer": hit in evidence,
                 }
                 for rank, hit in enumerate(hits, start=1)

@@ -36,6 +36,9 @@ dev = [
     "ruff>=0.6,<1.0",
     "mypy>=1.11,<2.0",
 ]
+rerank = [
+    "sentence-transformers>=5,<6",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

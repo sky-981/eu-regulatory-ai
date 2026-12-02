@@ -7,12 +7,49 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings
 from app.db.models import Answer, Chunk, Query
 from app.db.session import get_engine
 from app.main import app
 from app.retrieval.hybrid import HybridHit, RankedHit
 
 client = TestClient(app)
+
+
+@pytest.mark.skipif(os.getenv("UPLOAD_DB_TEST") != "1", reason="requires isolated PostgreSQL")
+def test_query_uses_reranked_top_five(monkeypatch: pytest.MonkeyPatch) -> None:
+    hits = [
+        HybridHit(
+            Chunk(id=uuid4(), document_id=uuid4(), content=f"Passage {rank}"),
+            "report.pdf",
+            0.02,
+            RankedHit(rank, 0.9),
+            None,
+        )
+        for rank in range(1, 7)
+    ]
+    monkeypatch.setattr("app.api.query.get_settings", lambda: Settings(rerank_enabled=True))
+    monkeypatch.setattr("app.api.query.hybrid_search", lambda _: hits)
+    monkeypatch.setattr(
+        "app.api.query.rerank",
+        lambda *_: [(hit, float(i)) for i, hit in reversed(list(enumerate(hits)))],
+    )
+
+    def fake_model(prompt: str) -> str:
+        evidence = json.loads(prompt.split("\n", 1)[1])["evidence"]
+        assert [entry["chunk_id"] for entry in evidence] == [
+            str(hit.chunk.id) for hit in reversed(hits[1:])
+        ]
+        return '{"claims":[]}'
+
+    monkeypatch.setattr("app.generation.answer.call_llm", fake_model)
+    response = client.post("/api/query", json={"question": "Which passage applies?"})
+    assert response.status_code == 200
+    with Session(get_engine()) as session:
+        query = session.get_one(Query, UUID(response.json()["query_id"]))
+        assert query.pipeline_config["rerank_applied"]
+        assert query.evidence_signals[-1]["rerank_rank"] == 1
+        assert not query.evidence_signals[0]["used_for_answer"]
 
 
 @pytest.mark.skipif(os.getenv("UPLOAD_DB_TEST") != "1", reason="requires isolated PostgreSQL")
@@ -60,7 +97,7 @@ def test_query_endpoint(monkeypatch: pytest.MonkeyPatch, case: str) -> None:
         assert answer.claims == payload["claims"]
         assert answer.abstained == payload["abstained"]
         assert answer.text == payload["answer"]
-        assert query.pipeline_config["version"] == "hybrid-v1"
+        assert query.pipeline_config["version"] == "hybrid-v2"
         assert len(query.evidence_signals) == len(hits)
 
 
