@@ -109,6 +109,8 @@ class Query(Base):
     prompt_version: Mapped[str] = mapped_column(String(50))
     pipeline_config: Mapped[dict[str, Any]] = mapped_column(JSONB)
     evidence_signals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    evidence_strength: Mapped[float | None]
+    citation_support: Mapped[bool | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

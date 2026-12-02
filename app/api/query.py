@@ -17,6 +17,7 @@ from app.generation.answer import (
     InvalidAnswerError,
     generate_answer,
 )
+from app.generation.evidence import EVIDENCE_VERSION, assess_evidence
 from app.generation.llm_client import LLMConfigurationError, LLMRequestError
 from app.ingestion.embed import MODEL
 from app.retrieval.hybrid import HYBRID_LIMIT, RRF_K, hybrid_search
@@ -89,6 +90,7 @@ def ask(request: QueryRequest) -> QueryResponse:
     except (LLMConfigurationError, LLMRequestError, URLError, TimeoutError, ValueError):
         raise HTTPException(503, "Answer service temporarily unavailable") from None
 
+    assessment = assess_evidence(ranked, evidence, result)
     with Session(engine) as session, session.begin():
         conversation_id = request.conversation_id
         if conversation_id is None:
@@ -101,8 +103,11 @@ def ask(request: QueryRequest) -> QueryResponse:
             question=request.question,
             rewritten_question=question if question != request.question else None,
             prompt_version=PROMPT_VERSION,
+            evidence_strength=assessment.strength,
+            citation_support=assessment.citation_support,
             pipeline_config={
-                "version": "hybrid-v2",
+                "version": "hybrid-v3",
+                "evidence_version": EVIDENCE_VERSION,
                 "rewrite_version": REWRITE_VERSION,
                 "generation_model": settings.llm_model,
                 "embedding_model": MODEL,
