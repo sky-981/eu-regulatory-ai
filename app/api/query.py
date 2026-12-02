@@ -19,7 +19,7 @@ from app.generation.answer import (
 )
 from app.generation.llm_client import LLMConfigurationError, LLMRequestError
 from app.ingestion.embed import MODEL
-from app.retrieval.dense import dense_search
+from app.retrieval.hybrid import HYBRID_LIMIT, RRF_K, hybrid_search
 from app.retrieval.rewrite import HISTORY_LIMIT, REWRITE_VERSION, needs_rewrite, rewrite_question
 
 router = APIRouter()
@@ -65,8 +65,13 @@ def ask(request: QueryRequest) -> QueryResponse:
     settings = get_settings()
     threshold = settings.dense_min_similarity
     try:
-        hits = dense_search(question, TOP_K)
-        evidence = [hit for hit in hits if hit.score >= threshold]
+        hits = hybrid_search(question)
+        evidence = [
+            hit
+            for hit in hits
+            if (hit.dense is not None and hit.dense.score >= threshold)
+            or (hit.lexical is not None and hit.lexical.score > 0)
+        ][:TOP_K]
         result = generate_answer(question, evidence) if evidence else GroundedAnswer([])
     except InvalidAnswerError:
         raise HTTPException(502, "Model returned invalid citations or answer format") from None
@@ -86,15 +91,26 @@ def ask(request: QueryRequest) -> QueryResponse:
             rewritten_question=question if question != request.question else None,
             prompt_version=PROMPT_VERSION,
             pipeline_config={
-                "version": "dense-v2",
+                "version": "hybrid-v1",
                 "rewrite_version": REWRITE_VERSION,
                 "generation_model": settings.llm_model,
                 "embedding_model": MODEL,
                 "top_k": TOP_K,
+                "hybrid_limit": HYBRID_LIMIT,
+                "rrf_k": RRF_K,
                 "min_similarity": threshold,
             },
             evidence_signals=[
-                {"chunk_id": str(hit.chunk.id), "rank": rank, "cosine_similarity": hit.score}
+                {
+                    "chunk_id": str(hit.chunk.id),
+                    "rank": rank,
+                    "rrf_score": hit.score,
+                    "dense_rank": hit.dense.rank if hit.dense else None,
+                    "cosine_similarity": hit.dense.score if hit.dense else None,
+                    "lexical_rank": hit.lexical.rank if hit.lexical else None,
+                    "lexical_score": hit.lexical.score if hit.lexical else None,
+                    "used_for_answer": hit in evidence,
+                }
                 for rank, hit in enumerate(hits, start=1)
             ],
         )

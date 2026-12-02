@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -55,7 +56,7 @@ class GroundedAnswer:
         return not self.claims
 
 
-def generate_answer(question: str, hits: list[SearchHit]) -> GroundedAnswer:
+def generate_answer(question: str, hits: Sequence[SearchHit]) -> GroundedAnswer:
     if not question.strip():
         raise ValueError("Question cannot be blank")
     if not hits:

@@ -49,7 +49,7 @@ def main() -> None:
     for document_id in ids:
         index_document(engine, document_id)
 
-    answerable = retrieved = cited = unanswerable = abstained = 0
+    answerable = dense_found = hybrid_found = cited = unanswerable = abstained = 0
     with Session(engine) as session:
         for item in seed["questions"]:
             result = ask(QueryRequest(question=item["question"]))
@@ -60,8 +60,19 @@ def main() -> None:
                 continue
             answerable += 1
             query = session.get_one(Query, result.query_id)
-            retrieved += int(
-                any(sources[hit["chunk_id"]] == expected for hit in query.evidence_signals)
+            dense_found += int(
+                any(
+                    hit["dense_rank"] is not None
+                    and hit["dense_rank"] <= 5
+                    and sources[hit["chunk_id"]] == expected
+                    for hit in query.evidence_signals
+                )
+            )
+            hybrid_found += int(
+                any(
+                    hit["rank"] <= 5 and sources[hit["chunk_id"]] == expected
+                    for hit in query.evidence_signals
+                )
             )
             cited += int(
                 any(
@@ -70,7 +81,8 @@ def main() -> None:
                     for citation in claim.citations
                 )
             )
-    print(f"Expected source in top 5: {retrieved}/{answerable}")
+    print(f"Expected source in dense top 5: {dense_found}/{answerable}")
+    print(f"Expected source in hybrid top 5: {hybrid_found}/{answerable}")
     print(f"Expected source cited: {cited}/{answerable}")
     print(f"No-answer questions abstained: {abstained}/{unanswerable}")
 
