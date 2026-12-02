@@ -2,7 +2,6 @@ import hashlib
 import re
 import subprocess
 import sys
-from functools import lru_cache
 from pathlib import PurePosixPath
 from uuid import UUID
 
@@ -13,12 +12,11 @@ from sqlalchemy.orm import Session
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.db.models import Document, IngestionJob
-from app.db.session import get_engine
+from app.db.session import get_engine as engine
 from app.ingestion.process import process_document
 from app.validate_upload import MAX_BYTES
 
 router = APIRouter(prefix="/api/documents")
-engine = lru_cache(maxsize=1)(get_engine)
 MIME = {
     "pdf": "application/pdf",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
