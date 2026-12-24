@@ -14,7 +14,10 @@ def dense_search(query: str, k: int = 5) -> list[SearchHit]:
     if k < 1:
         raise ValueError("k must be positive")
 
-    vector = embed_text(query, query=True)
+    return dense_search_vector(embed_text(query, query=True), k)
+
+
+def dense_search_vector(vector: list[float], k: int) -> list[SearchHit]:
     distance = Chunk.embedding.cosine_distance(vector).label("distance")
     statement = (
         select(Chunk, Document.filename, distance)
