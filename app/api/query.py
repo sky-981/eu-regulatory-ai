@@ -21,7 +21,8 @@ from app.generation.answer import (
 from app.generation.evidence import EVIDENCE_VERSION, assess_evidence
 from app.generation.llm_client import LLMConfigurationError, LLMRequestError
 from app.ingestion.embed import MODEL
-from app.retrieval.hybrid import HYBRID_LIMIT, RRF_K, hybrid_search
+from app.retrieval.dense import dense_search
+from app.retrieval.hybrid import HYBRID_LIMIT, RRF_K, HybridHit, RankedHit, hybrid_search
 from app.retrieval.rerank import MODEL as RERANK_MODEL
 from app.retrieval.rerank import rerank
 from app.retrieval.rewrite import HISTORY_LIMIT, REWRITE_VERSION, needs_rewrite, rewrite_question
@@ -51,6 +52,10 @@ class QueryResponse(BaseModel):
 
 @router.post("/api/query")
 def ask(request: QueryRequest) -> QueryResponse:
+    return answer_query(request)
+
+
+def answer_query(request: QueryRequest, *, profile: str = "production") -> QueryResponse:
     engine = get_engine()
     history: list[str] = []
     if request.conversation_id is not None:
@@ -69,11 +74,19 @@ def ask(request: QueryRequest) -> QueryResponse:
     question = rewrite_question(request.question, history)
     settings = get_settings()
     threshold = settings.dense_min_similarity
+    rerank_enabled = (
+        settings.rerank_enabled if profile == "production" else profile in {"rerank", "gate"}
+    )
+    gate_enabled = profile in {"production", "gate"}
     try:
-        hits = hybrid_search(question)
-        ranked = (
-            rerank(question, hits) if settings.rerank_enabled else [(hit, None) for hit in hits]
-        )
+        if profile == "dense":
+            hits = [
+                HybridHit(hit.chunk, hit.filename, 0.0, RankedHit(rank, hit.score), None)
+                for rank, hit in enumerate(dense_search(question, HYBRID_LIMIT), start=1)
+            ]
+        else:
+            hits = hybrid_search(question)
+        ranked = rerank(question, hits) if rerank_enabled else [(hit, None) for hit in hits]
         rerank_scores = {hit.chunk.id: score for hit, score in ranked if score is not None}
         rerank_ranks = (
             {hit.chunk.id: rank for rank, (hit, _) in enumerate(ranked, start=1)}
@@ -93,7 +106,9 @@ def ask(request: QueryRequest) -> QueryResponse:
         raise HTTPException(503, "Answer service temporarily unavailable") from None
 
     assessment = assess_evidence(ranked, evidence, result)
-    escalated = should_escalate(assessment.strength, settings.evidence_min_strength)
+    escalated = gate_enabled and should_escalate(
+        assessment.strength, settings.evidence_min_strength
+    )
     claims = [] if escalated else result.claims
     answer_text = REVIEW_MESSAGE if escalated else result.text
     abstained = escalated or result.abstained
@@ -123,8 +138,10 @@ def ask(request: QueryRequest) -> QueryResponse:
                 "rrf_k": RRF_K,
                 "min_similarity": threshold,
                 "min_evidence_strength": settings.evidence_min_strength,
-                "rerank_model": RERANK_MODEL if settings.rerank_enabled else None,
+                "rerank_model": RERANK_MODEL if rerank_enabled else None,
                 "rerank_applied": bool(rerank_scores),
+                "profile": profile,
+                "evidence_gate_enabled": gate_enabled,
             },
             evidence_signals=[
                 {
