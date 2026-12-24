@@ -1,0 +1,64 @@
+{
+  "version": "regulatory-dev-corpus-v1",
+  "description": "Development excerpts. EU excerpts are selected paraphrases linked to the original articles. Synthetic policies are fictional. Locators refer to these fixtures.",
+  "documents": [
+    {
+      "document": "reporting.pdf", "kind": "page", "origin": "synthetic",
+      "excerpts": [
+        {"number": 1, "text": "Annual reports are due on 30 June. Retain submitted reports for five years."},
+        {"number": 2, "text": "Submit corrections within 15 business days. Include the original report reference in every correction."},
+        {"number": 3, "text": "The reporting owner signs off on the figures before submission. Record the submission receipt in the reporting log."}
+      ]
+    },
+    {
+      "document": "incidents.pdf", "kind": "page", "origin": "synthetic",
+      "excerpts": [
+        {"number": 1, "text": "Notify the regulator within 24 hours of discovering a significant incident. Use the incident portal."},
+        {"number": 2, "text": "The final incident report is due within 30 calendar days. It must include the root cause and remediation steps."},
+        {"number": 3, "text": "The response lead records affected systems, customer impact and recovery milestones in the incident log."}
+      ]
+    },
+    {
+      "document": "registration.docx", "kind": "paragraph", "origin": "synthetic",
+      "excerpts": [
+        {"number": 2, "section": "Registration", "text": "Register before operations begin. Each application must name a compliance contact."},
+        {"number": 4, "section": "Ownership changes", "text": "Notify the registry of ownership changes within 10 business days. Include the date the transfer took effect."},
+        {"number": 5, "section": "Registration records", "text": "Store the registry acknowledgement alongside the application. The compliance contact maintains the acknowledgement record."}
+      ]
+    },
+    {
+      "document": "resilience-exercise-policy", "kind": "paragraph", "origin": "synthetic",
+      "excerpts": [
+        {"number": 1, "section": "Exercise schedule", "text": "Run a payments recovery exercise every quarter. The resilience lead appoints an exercise observer before the exercise begins."},
+        {"number": 2, "section": "Recovery evidence", "text": "During the exercise, record the last recovered transaction and the time the recovery environment becomes available."},
+        {"number": 3, "section": "Close-out", "text": "The exercise owner logs each failed recovery step and assigns a remediation owner. Review open remediation items at the next resilience meeting."}
+      ]
+    },
+    {
+      "document": "supplier-oversight-policy", "kind": "paragraph", "origin": "synthetic",
+      "excerpts": [
+        {"number": 1, "section": "Onboarding", "text": "Before signing a hosting contract, record the service owner and the internal process that depends on the supplier."},
+        {"number": 2, "section": "Supplier changes", "text": "When a supplier proposes a service change, the service owner records the operational impact and sends the assessment to the risk team."},
+        {"number": 3, "section": "Exit exercise", "text": "For an exit exercise, verify that the exported records can be imported into the replacement service. The service owner retains the exercise results."}
+      ]
+    },
+    {
+      "document": "dora-selected-articles", "kind": "paragraph", "origin": "eu_paraphrase",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng",
+      "excerpts": [
+        {"number": 1, "section": "Article 11(2)(c)", "text": "ICT continuity arrangements include prompt activation of plans to contain incidents and prevent further damage, with response and recovery procedures linked to Article 12."},
+        {"number": 2, "section": "Article 12(1)(a)", "text": "Backup policies define which data is covered and the minimum backup frequency. Frequency depends on the importance of the information or its confidentiality."},
+        {"number": 3, "section": "Article 12(2)", "text": "Financial entities set up backup systems that can be activated in line with their backup policies. Activation must preserve system security and the availability, authenticity, integrity and confidentiality of data."}
+      ]
+    },
+    {
+      "document": "gdpr-selected-articles", "kind": "paragraph", "origin": "eu_paraphrase",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/",
+      "excerpts": [
+        {"number": 1, "section": "Article 5(1)(c)", "text": "Data minimisation limits personal data to what is relevant and needed for the purpose of processing."},
+        {"number": 2, "section": "Article 5(1)(e)", "text": "Storage limitation generally restricts how long personal data can remain identifiable to the period needed for the processing purpose. The article provides for longer storage for specified archiving, research or statistical purposes with safeguards."},
+        {"number": 3, "section": "Article 15(1)", "text": "A data subject can ask the controller whether their personal data is being processed. If so, the right of access includes the data and information such as the purposes and categories of processing."}
+      ]
+    }
+  ]
+}
