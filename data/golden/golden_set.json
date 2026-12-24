@@ -1,0 +1,320 @@
+{
+  "version": "golden-v1",
+  "corpus": {
+    "file": "corpus_v1.json",
+    "version": "regulatory-dev-corpus-v1"
+  },
+  "split_plan": {
+    "dev": 50,
+    "test": 25
+  },
+  "questions": [
+    {
+      "id": "dev-001",
+      "question": "By what date must the annual report be submitted?",
+      "type": "factual",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 1,
+          "end": 1
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Submit it by 30 June."
+    },
+    {
+      "id": "dev-002",
+      "question": "How long should we keep a copy of a report after submitting it?",
+      "type": "factual",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 1,
+          "end": 1
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Keep submitted reports for five years."
+    },
+    {
+      "id": "dev-003",
+      "question": "Which happens sooner under the stated windows, notifying the regulator after discovering a significant incident or submitting a correction to an annual report?",
+      "type": "comparison",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "incidents.pdf",
+          "kind": "page",
+          "start": 1,
+          "end": 1
+        },
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Initial incident notification is due within 24 hours of discovery. The correction window is 15 business days."
+    },
+    {
+      "id": "dev-004",
+      "question": "How does the time allowance for a report correction compare with the ownership-change notice window?",
+      "type": "comparison",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        },
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 4,
+          "end": 4
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "A correction has a 15-business-day window. An ownership-change notice has a 10-business-day window."
+    },
+    {
+      "id": "dev-005",
+      "question": "An operator discovers a significant incident today. Which channel should they use for the initial notice, and what must the final report contain?",
+      "type": "multi-hop",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "incidents.pdf",
+          "kind": "page",
+          "start": 1,
+          "end": 1
+        },
+        {
+          "document": "incidents.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Use the incident portal for the initial notice. The final report must include the root cause and remediation steps."
+    },
+    {
+      "id": "dev-006",
+      "question": "We are about to start operations and later plan to transfer ownership. What must the initial application include, and what date must the later notice specify?",
+      "type": "multi-hop",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 2,
+          "end": 2
+        },
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 4,
+          "end": 4
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "The initial application must name a compliance contact. The ownership-change notice must include the date the transfer took effect."
+    },
+    {
+      "id": "dev-007",
+      "question": "When is the incident report due?",
+      "type": "ambiguous",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "incidents.pdf",
+          "kind": "page",
+          "start": 1,
+          "end": 1
+        },
+        {
+          "document": "incidents.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Clarify whether the user means the initial notice or the final report. The initial notice is due within 24 hours of discovery of a significant incident. The final report is due within 30 calendar days."
+    },
+    {
+      "id": "dev-008",
+      "question": "What reference or contact should we include in the submission?",
+      "type": "ambiguous",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        },
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 2,
+          "end": 2
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Clarify which submission. A report correction must include the original report reference. A registration application must name a compliance contact."
+    },
+    {
+      "id": "dev-009",
+      "question": "Does an ownership transfer notice need to include the signing date or the effective date?",
+      "type": "factual",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 4,
+          "end": 4
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "It must include the date the transfer took effect."
+    },
+    {
+      "id": "dev-010",
+      "question": "A team plans to launch tomorrow and fix an already submitted report. What must happen before launch, and what must the correction link back to?",
+      "type": "multi-hop",
+      "split": "dev",
+      "expected_locators": [
+        {
+          "document": "registration.docx",
+          "kind": "paragraph",
+          "start": 2,
+          "end": 2
+        },
+        {
+          "document": "reporting.pdf",
+          "kind": "page",
+          "start": 2,
+          "end": 2
+        }
+      ],
+      "answerable": true,
+      "expected_answer": "Register before operations begin. The correction must include the original report reference."
+    },
+    {
+      "id": "dev-011",
+      "question": "If 30 June falls on a weekend, does the annual filing deadline move to Monday?",
+      "type": "no-answer",
+      "split": "dev",
+      "expected_locators": [],
+      "answerable": false,
+      "expected_answer": null
+    },
+    {
+      "id": "dev-012",
+      "question": "Which timezone defines the 24-hour clock for the initial incident notice?",
+      "type": "no-answer",
+      "split": "dev",
+      "expected_locators": [],
+      "answerable": false,
+      "expected_answer": null
+    },
+    {
+      "id": "dev-013",
+      "question": "What alternate channel is permitted if the incident portal is unavailable?",
+      "type": "no-answer",
+      "split": "dev",
+      "expected_locators": [],
+      "answerable": false,
+      "expected_answer": null
+    },
+    {
+      "id": "dev-014",
+      "question": "Which documents prove that an ownership transfer took effect?",
+      "type": "no-answer",
+      "split": "dev",
+      "expected_locators": [],
+      "answerable": false,
+      "expected_answer": null
+    },
+    {
+      "id": "dev-015",
+      "question": "Can the same person be the compliance contact for more than one registered operator?",
+      "type": "no-answer",
+      "split": "dev",
+      "expected_locators": [],
+      "answerable": false,
+      "expected_answer": null
+    },
+    {"id":"dev-016","question":"Who signs off on figures before the annual filing is sent?","type":"factual","split":"dev","expected_locators":[{"document":"reporting.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"The reporting owner signs off."},
+    {"id":"dev-017","question":"Which three things belong in the incident log?","type":"factual","split":"dev","expected_locators":[{"document":"incidents.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"Affected systems, customer impact and recovery milestones."},
+    {"id":"dev-018","question":"Who maintains the registry acknowledgement record?","type":"factual","split":"dev","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":5,"end":5}],"answerable":true,"expected_answer":"The compliance contact."},
+    {"id":"dev-019","question":"How often should a payments recovery exercise take place?","type":"factual","split":"dev","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"Every quarter."},
+    {"id":"dev-020","question":"What information about the recovered payment stream should the observer record?","type":"factual","split":"dev","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"The last recovered transaction."},
+    {"id":"dev-021","question":"Who receives the assessment when a supplier proposes a service change?","type":"factual","split":"dev","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"The risk team."},
+    {"id":"dev-022","question":"What determines minimum backup frequency under the selected DORA paragraph?","type":"factual","split":"dev","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"The importance of the information or its confidentiality."},
+    {"id":"dev-023","question":"Which principle limits personal data to what the processing purpose requires?","type":"factual","split":"dev","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"Data minimisation."},
+    {"id":"dev-024","question":"How does the synthetic annual report retention period differ from the GDPR storage principle?","type":"comparison","split":"dev","expected_locators":[{"document":"reporting.pdf","kind":"page","start":1,"end":1},{"document":"gdpr-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"The synthetic policy says five years for submitted reports. The selected GDPR principle ties identifiable retention to the processing purpose, with exceptions under safeguards."},
+    {"id":"dev-025","question":"How do final report contents differ from the incident log fields?","type":"comparison","split":"dev","expected_locators":[{"document":"incidents.pdf","kind":"page","start":2,"end":2},{"document":"incidents.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"The final report contains root cause and remediation steps. The log records affected systems, customer impact and recovery milestones."},
+    {"id":"dev-026","question":"What does each policy expect a team to record after a recovery exercise versus a supplier exit exercise?","type":"comparison","split":"dev","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":3,"end":3},{"document":"supplier-oversight-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Recovery exercise failures receive remediation owners. For supplier exit, verify import into the replacement service and retain the results."},
+    {"id":"dev-027","question":"How do data minimisation and storage limitation constrain different aspects of processing?","type":"comparison","split":"dev","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"gdpr-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Minimisation limits what personal data is collected or processed to what is needed. Storage limitation addresses how long it remains identifiable."},
+    {"id":"dev-028","question":"How does incident containment differ from safeguards for backup activation in the selected DORA passages?","type":"comparison","split":"dev","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"dora-selected-articles","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Containment plans are activated promptly to limit damage. Backup activation must preserve security and the specified data properties."},
+    {"id":"dev-029","question":"What information must be recorded for a registration application versus a new hosting contract?","type":"comparison","split":"dev","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":2,"end":2},{"document":"supplier-oversight-policy","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"The registration application names a compliance contact. Hosting onboarding records the service owner and dependent internal process."},
+    {"id":"dev-030","question":"We have finished the annual figures. Who approves them before filing, and how long must the filed report be kept?","type":"multi-hop","split":"dev","expected_locators":[{"document":"reporting.pdf","kind":"page","start":3,"end":3},{"document":"reporting.pdf","kind":"page","start":1,"end":1}],"answerable":true,"expected_answer":"The reporting owner signs off. Keep the submitted report for five years."},
+    {"id":"dev-031","question":"An outage has been discovered. What channel is named for the initial notification, and who maintains the incident details?","type":"multi-hop","split":"dev","expected_locators":[{"document":"incidents.pdf","kind":"page","start":1,"end":1},{"document":"incidents.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"Use the incident portal. The response lead records the incident details."},
+    {"id":"dev-032","question":"Our owner changed and we received the registry acknowledgement. What date goes in the change notice, and with what should the acknowledgement be stored?","type":"multi-hop","split":"dev","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":4,"end":4},{"document":"registration.docx","kind":"paragraph","start":5,"end":5}],"answerable":true,"expected_answer":"Give the transfer effective date. Store the acknowledgement alongside the application."},
+    {"id":"dev-033","question":"Who appoints the observer and what happens to open remediation items following a payments exercise?","type":"multi-hop","split":"dev","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":1,"end":1},{"document":"resilience-exercise-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"The resilience lead appoints the observer. Review open items at the next resilience meeting."},
+    {"id":"dev-034","question":"What dependency do we record before signing, and how do we prove exported supplier data can be used at exit?","type":"multi-hop","split":"dev","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":1,"end":1},{"document":"supplier-oversight-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Record the dependent internal process. Verify the export imports into the replacement service."},
+    {"id":"dev-035","question":"What must backup policy specify, and what evidence does the synthetic policy collect when testing payment recovery?","type":"multi-hop","split":"dev","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":2,"end":2},{"document":"resilience-exercise-policy","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Specify covered data and minimum backup frequency. Record the last recovered transaction and when the recovery environment becomes available."},
+    {"id":"dev-036","question":"Where does the confirmation go?","type":"ambiguous","split":"dev","expected_locators":[{"document":"reporting.pdf","kind":"page","start":3,"end":3},{"document":"registration.docx","kind":"paragraph","start":5,"end":5}],"answerable":true,"expected_answer":"Clarify which confirmation. Annual-report receipts go in the reporting log. Registration acknowledgements go alongside the application."},
+    {"id":"dev-037","question":"What recovery details should the team capture?","type":"ambiguous","split":"dev","expected_locators":[{"document":"incidents.pdf","kind":"page","start":3,"end":3},{"document":"resilience-exercise-policy","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Clarify whether this is an actual incident or a payments exercise. Incident logs include recovery milestones. Exercises record the last recovered transaction and environment availability time."},
+    {"id":"dev-038","question":"Who is the contact we need before starting?","type":"ambiguous","split":"dev","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":2,"end":2},{"document":"supplier-oversight-policy","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"Clarify registration versus supplier onboarding. Registration names a compliance contact, while hosting onboarding records a service owner."},
+    {"id":"dev-039","question":"Who handles the issue after the change?","type":"ambiguous","split":"dev","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":3,"end":3},{"document":"supplier-oversight-policy","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Clarify the scenario. Recovery exercise failures get a remediation owner. Supplier change assessments are recorded by the service owner and routed to the risk team."},
+    {"id":"dev-040","question":"How much data should we keep?","type":"ambiguous","split":"dev","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"dora-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Clarify whether the question is about minimising personal data or backup scope. GDPR minimisation is purpose-based. DORA backup policies specify the covered data."},
+    {"id":"dev-041","question":"What's the submission deadline?","type":"ambiguous","split":"dev","expected_locators":[{"document":"reporting.pdf","kind":"page","start":1,"end":1},{"document":"registration.docx","kind":"paragraph","start":4,"end":4}],"answerable":true,"expected_answer":"Clarify the submission. The annual report is due 30 June. An ownership change is notified within 10 business days."},
+    {"id":"dev-042","question":"What named employee has to approve the final incident report before submission?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-043","question":"Does the quarterly payments exercise have to be held in the first week of the quarter?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-044","question":"Which encryption algorithm must be used for the hosting supplier's export?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-045","question":"How many days does the risk team have to acknowledge a supplier change assessment?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-046","question":"What is the minimum permitted number of backups per day for every system under the selected DORA passages?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-047","question":"Which privacy inbox address accepts a GDPR access request?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-048","question":"How many months must our synthetic payments exercise evidence be retained?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-049","question":"Are cyber insurance documents mandatory for the hosting contract?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"dev-050","question":"How many staff must observe a recovery exercise?","type":"no-answer","split":"dev","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"test-001","question":"Where does the completed annual submission receipt belong?","type":"factual","split":"test","expected_locators":[{"document":"reporting.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"In the reporting log."},
+    {"id":"test-002","question":"What two substantive findings must a final incident report include?","type":"factual","split":"test","expected_locators":[{"document":"incidents.pdf","kind":"page","start":2,"end":2}],"answerable":true,"expected_answer":"Root cause and remediation steps."},
+    {"id":"test-003","question":"Who designates the observer for a payments exercise?","type":"factual","split":"test","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"The resilience lead."},
+    {"id":"test-004","question":"What import check is required during a supplier exit exercise?","type":"factual","split":"test","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Verify that exported records can be imported into the replacement service."},
+    {"id":"test-005","question":"Which data qualities must backup activation preserve?","type":"factual","split":"test","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Availability, authenticity, integrity and confidentiality."},
+    {"id":"test-006","question":"Who can a data subject ask whether their personal data is processed?","type":"factual","split":"test","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"The controller."},
+    {"id":"test-007","question":"Which activity recurs quarterly and which has a fixed June due date?","type":"comparison","split":"test","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":1,"end":1},{"document":"reporting.pdf","kind":"page","start":1,"end":1}],"answerable":true,"expected_answer":"The payments recovery exercise is quarterly. The annual report is due on 30 June."},
+    {"id":"test-008","question":"How do the required identifiers differ in an ownership-change notice and a correction?","type":"comparison","split":"test","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":4,"end":4},{"document":"reporting.pdf","kind":"page","start":2,"end":2}],"answerable":true,"expected_answer":"The ownership notice needs the date the transfer took effect. A correction needs the original report reference."},
+    {"id":"test-009","question":"How does the incident response lead's record differ from the exercise owner's follow-up record?","type":"comparison","split":"test","expected_locators":[{"document":"incidents.pdf","kind":"page","start":3,"end":3},{"document":"resilience-exercise-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"The response lead records affected systems, customer impact and recovery milestones. The exercise owner logs failed recovery steps and assigns remediation owners."},
+    {"id":"test-010","question":"How does hosting onboarding documentation differ from the DORA backup policy excerpt?","type":"comparison","split":"test","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":1,"end":1},{"document":"dora-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Hosting onboarding records the service owner and dependent internal process. Backup policy covers data scope and minimum backup frequency."},
+    {"id":"test-011","question":"How does the controller's data minimisation obligation differ from what a person can ask about their data?","type":"comparison","split":"test","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"gdpr-selected-articles","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Minimisation limits personal data to what the processing purpose needs. A person can request confirmation and access, including purposes and categories."},
+    {"id":"test-012","question":"The exercise recovery was incomplete. What evidence should already have been collected, and when should unresolved follow-up be reviewed?","type":"multi-hop","split":"test","expected_locators":[{"document":"resilience-exercise-policy","kind":"paragraph","start":2,"end":2},{"document":"resilience-exercise-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Record the last recovered transaction and recovery environment availability time. Review open items at the next resilience meeting."},
+    {"id":"test-013","question":"A hosting supplier changes the service and later we run an exit exercise. What should we send to Risk and what should we retain afterward?","type":"multi-hop","split":"test","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":2,"end":2},{"document":"supplier-oversight-policy","kind":"paragraph","start":3,"end":3}],"answerable":true,"expected_answer":"Send the operational impact assessment. Retain the exit exercise results."},
+    {"id":"test-014","question":"What action follows an ICT incident under the continuity excerpt, and which two backup-policy details matter for recovery planning?","type":"multi-hop","split":"test","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"dora-selected-articles","kind":"paragraph","start":2,"end":2}],"answerable":true,"expected_answer":"Activate containment plans promptly. Backup policy specifies covered data and minimum backup frequency."},
+    {"id":"test-015","question":"What name goes into a new registration application and who is responsible for the acknowledgement afterward?","type":"multi-hop","split":"test","expected_locators":[{"document":"registration.docx","kind":"paragraph","start":2,"end":2},{"document":"registration.docx","kind":"paragraph","start":5,"end":5}],"answerable":true,"expected_answer":"Name a compliance contact. The compliance contact maintains the acknowledgement record."},
+    {"id":"test-016","question":"How should we notify the regulator of the incident, and where would we record proof of the separate annual filing?","type":"multi-hop","split":"test","expected_locators":[{"document":"incidents.pdf","kind":"page","start":1,"end":1},{"document":"reporting.pdf","kind":"page","start":3,"end":3}],"answerable":true,"expected_answer":"Use the incident portal for the incident. Store the annual filing receipt in the reporting log."},
+    {"id":"test-017","question":"When does the recovery plan start?","type":"ambiguous","split":"test","expected_locators":[{"document":"dora-selected-articles","kind":"paragraph","start":1,"end":1},{"document":"resilience-exercise-policy","kind":"paragraph","start":1,"end":1}],"answerable":true,"expected_answer":"Clarify incident versus exercise. DORA containment plans activate promptly during an incident. The synthetic policy schedules recovery exercises quarterly."},
+    {"id":"test-018","question":"Can we delete the records now?","type":"ambiguous","split":"test","expected_locators":[{"document":"gdpr-selected-articles","kind":"paragraph","start":2,"end":2},{"document":"reporting.pdf","kind":"page","start":1,"end":1}],"answerable":true,"expected_answer":"Clarify which records. The synthetic annual report policy calls for five-year retention. The selected GDPR storage principle depends on processing purpose and applicable exceptions."},
+    {"id":"test-019","question":"What should go into the notice we send for this incident?","type":"ambiguous","split":"test","expected_locators":[{"document":"incidents.pdf","kind":"page","start":1,"end":1},{"document":"incidents.pdf","kind":"page","start":2,"end":2}],"answerable":true,"expected_answer":"Clarify initial versus final. The seed identifies the initial channel and timing but gives no initial content list. The final report includes root cause and remediation."},
+    {"id":"test-020","question":"Who needs to hear about the change?","type":"ambiguous","split":"test","expected_locators":[{"document":"supplier-oversight-policy","kind":"paragraph","start":2,"end":2},{"document":"registration.docx","kind":"paragraph","start":4,"end":4}],"answerable":true,"expected_answer":"Clarify supplier service change versus ownership transfer. The service owner sends the supplier assessment to the risk team. Ownership changes are notified to the registry."},
+    {"id":"test-021","question":"Can the regulator extend the final incident report deadline on request?","type":"no-answer","split":"test","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"test-022","question":"Which file format must be used when importing supplier exports into the replacement service?","type":"no-answer","split":"test","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"test-023","question":"What is the maximum tolerated payment downtime under this recovery exercise policy?","type":"no-answer","split":"test","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"test-024","question":"Must the compliance contact live in the same country as the registered operator?","type":"no-answer","split":"test","expected_locators":[],"answerable":false,"expected_answer":null},
+    {"id":"test-025","question":"How many offline backup copies are mandatory in the selected DORA paragraphs?","type":"no-answer","split":"test","expected_locators":[],"answerable":false,"expected_answer":null}
+  ]
+}
