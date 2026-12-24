@@ -124,3 +124,22 @@ class Answer(Base):
     text: Mapped[str] = mapped_column(Text)
     abstained: Mapped[bool]
     claims: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class EvalRun(Base):
+    __tablename__ = "eval_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    config: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    summary: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EvalResult(Base):
+    __tablename__ = "eval_results"
+
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("eval_runs.id", ondelete="CASCADE"), primary_key=True
+    )
+    question_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONB)
