@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.api.query import QueryRequest, answer_query
 from app.core.config import Settings
 from app.core.escalation import REVIEW_MESSAGE
 from app.db.models import Answer, Chunk, Query
@@ -15,6 +16,22 @@ from app.main import app
 from app.retrieval.hybrid import HybridHit, RankedHit
 
 client = TestClient(app)
+
+
+@pytest.mark.skipif(os.getenv("UPLOAD_DB_TEST") != "1", reason="requires isolated PostgreSQL")
+def test_ablation_gate_withholds_the_same_weak_draft(monkeypatch: pytest.MonkeyPatch) -> None:
+    chunk = Chunk(id=uuid4(), document_id=uuid4(), content="Reports are due in June.")
+    hit = HybridHit(chunk, "reports.pdf", 0.01, RankedHit(1, 0.4), None)
+    monkeypatch.setattr("app.api.query.hybrid_search", lambda _: [hit])
+    monkeypatch.setattr("app.api.query.rerank", lambda *_: [(hit, None)])
+    model_reply = json.dumps({"claims": [{"text": chunk.content, "chunk_ids": [str(chunk.id)]}]})
+    monkeypatch.setattr("app.generation.answer.call_llm", lambda _: model_reply)
+
+    request = QueryRequest(question="When are reports due?")
+    before = answer_query(request, profile="rerank")
+    after = answer_query(request, profile="gate")
+    assert before.claims and not before.escalated
+    assert after.abstained and after.escalated and not after.claims
 
 
 @pytest.mark.skipif(os.getenv("UPLOAD_DB_TEST") != "1", reason="requires isolated PostgreSQL")
