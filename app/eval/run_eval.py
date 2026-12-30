@@ -161,7 +161,9 @@ def run_evaluation(
                     query = session.get_one(Query, response.query_id)
                     config.setdefault("pipeline", query.pipeline_config)
                     row["rerank_applied"] = query.pipeline_config["rerank_applied"]
-                    signals = query.evidence_signals
+                    signals = sorted(
+                        query.evidence_signals, key=lambda hit: hit["rerank_rank"] or hit["rank"]
+                    )
                     chunks = {
                         str(chunk.id): (fixture_locator(chunk, filename), chunk.content)
                         for chunk, filename in session.execute(
@@ -184,7 +186,6 @@ def run_evaluation(
                 decisions.append(response.abstained)
                 if judge is not None and question["answerable"] and not response.abstained:
                     selected = [hit for hit in signals if hit["used_for_answer"]]
-                    selected.sort(key=lambda hit: hit["rerank_rank"] or hit["rank"])
                     samples.append(
                         JudgeSample(
                             question["question"],
